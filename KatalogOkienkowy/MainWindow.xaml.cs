@@ -42,16 +42,35 @@ namespace KatalogOkienkowy
         //stackpanel musi miec x:Name żeby to zadziałało
         //GlownyStackPanel.Children.Add(dopisek);
 
-
-
+            AktualizujStatystyki();
+        
+        private void AktualizujStatystyki()
+        {
+            EtykietaLiczbaProduktow.Text = produkty.Count.ToString();
+            EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+        }
         private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
             Close();
         }
-
         private void UsunProdukt(object sender, RoutedEventArgs e)
         {
-            produkty.RemoveAt(produkty.Count - 1); // Usuwa ostatni produkt z listy
+            if (produkty.Count > 0)
+            {
+                produkty.RemoveAt(produkty.Count - 1);
+                AktualizujStatystyki();
+            }
+        }
+        private void ZamykanieOkna(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            MessageBoxResult result = MessageBox.Show("Zamknąć katalog?",
+                                                    "Zamykanie",
+                                                    MessageBoxButton.YesNo,
+                                                    MessageBoxImage.Question);
+            if (result == MessageBoxResult.No)
+            {
+                e.Cancel = true;
+            }
         }
     }
 }
