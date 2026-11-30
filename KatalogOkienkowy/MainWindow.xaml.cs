@@ -34,22 +34,24 @@ namespace KatalogOkienkowy
             };
 
             EtykietaLiczbaProduktow.Text = produkty.Count.ToString();
-            EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+            EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł"; }
 
-            //TextBlock dopisek = new TextBlock();
-            //dopisek.Text = "To zostało dodane bezpośrednio w kodzie C#";
-            //dopisek.FontSize = 14;
-            //stackpanel musi miec x:Name żeby to zadziałało
-            //GlownyStackPanel.Children.Add(dopisek);
-        }
+        //TextBlock dopisek = new TextBlock();
+        //dopisek.Text = "To zostało dodane bezpośrednio w kodzie C#";
+        //dopisek.FontSize = 14;
+        //stackpanel musi miec x:Name żeby to zadziałało
+        //GlownyStackPanel.Children.Add(dopisek);
 
-        private void ZamknijProgram(object sender, RoutedEventArgs e)
+
+
+        private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
             Close();
         }
+
         private void UsunProdukt(object sender, RoutedEventArgs e)
         {
-            produkty.RemoveAt(produkty.Count - 1);
+            produkty.RemoveAt(produkty.Count - 1); // Usuwa ostatni produkt z listy
         }
     }
 }
