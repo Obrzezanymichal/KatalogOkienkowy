@@ -42,7 +42,7 @@ namespace KatalogOkienkowy
         //stackpanel musi miec x:Name żeby to zadziałało
         //GlownyStackPanel.Children.Add(dopisek);
 
-            AktualizujStatystyki();
+            //AktualizujStatystyki();
         
         private void AktualizujStatystyki()
         {
@@ -72,5 +72,13 @@ namespace KatalogOkienkowy
                 e.Cancel = true;
             }
         }
-    }
+
+        private void NowyProduktZmianaKategorii(object sender, SelectionChangedEventArgs e)
+        {
+            if (ComboBoxKategoriaProduktu.SelectedItem is ComboBoxItem wybranaPozycja)
+            {
+                string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
+                EtykietaPodglad.Text = $"Wybrano kategorię: {wybranaKategoria}";
+            }
+        }
 }
