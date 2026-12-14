@@ -12,9 +12,7 @@ using System.Windows.Shapes;
 
 namespace KatalogOkienkowy
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
+
     public partial class MainWindow : Window
     {
         private List<Produkt> produkty;
@@ -23,7 +21,6 @@ namespace KatalogOkienkowy
             InitializeComponent();
 
 
-            //stwórz listę kilku produktów - części komputerowych
             produkty = new List<Produkt>
             {
                 new Produkt("Procesor Intel Core i9", 1500.00, "Procesory", 10),
@@ -33,21 +30,15 @@ namespace KatalogOkienkowy
                 new Produkt("Dysk SSD Samsung 970 EVO Plus 1TB", 600.00, "Dyski SSD", 15)
             };
 
-            EtykietaLiczbaProduktow.Text = produkty.Count.ToString();
-            EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł"; }
-
-        //TextBlock dopisek = new TextBlock();
-        //dopisek.Text = "To zostało dodane bezpośrednio w kodzie C#";
-        //dopisek.FontSize = 14;
-        //stackpanel musi miec x:Name żeby to zadziałało
-        //GlownyStackPanel.Children.Add(dopisek);
-
-            //AktualizujStatystyki();
-        
+            
+            AktualizujStatystyki();
+            PrzyciskDodaj.IsEnabled = false; 
+        }
         private void AktualizujStatystyki()
         {
             EtykietaLiczbaProduktow.Text = produkty.Count.ToString();
             EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+            PrzyciskUsun.IsEnabled = produkty.Count > 0; 
         }
         private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
@@ -55,30 +46,128 @@ namespace KatalogOkienkowy
         }
         private void UsunProdukt(object sender, RoutedEventArgs e)
         {
+            if (produkty.Count == 0)
+            {
+                MessageBox.Show("Brak produktów do usunięcia.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             if (produkty.Count > 0)
             {
-                produkty.RemoveAt(produkty.Count - 1);
-                AktualizujStatystyki();
+               
+                MessageBoxResult result = MessageBox.Show($"Czy na pewno chcesz usunąć produkt '{produkty[produkty.Count - 1].Nazwa}'?",
+                                                          "Usuwanie produktu",
+                                                          MessageBoxButton.YesNo,
+                                                          MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    produkty.RemoveAt(produkty.Count - 1); 
+                    AktualizujStatystyki(); 
+                }
+            }
+
+            if (produkty.Count == 0)
+            {
+                PrzyciskUsun.IsEnabled = false; 
             }
         }
+
         private void ZamykanieOkna(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            
+            
             MessageBoxResult result = MessageBox.Show("Zamknąć katalog?",
                                                     "Zamykanie",
                                                     MessageBoxButton.YesNo,
                                                     MessageBoxImage.Question);
+            
             if (result == MessageBoxResult.No)
             {
-                e.Cancel = true;
+                e.Cancel = true; 
             }
         }
 
         private void NowyProduktZmianaKategorii(object sender, SelectionChangedEventArgs e)
         {
+            
             if (ComboBoxKategoriaProduktu.SelectedItem is ComboBoxItem wybranaPozycja)
             {
                 string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
-                EtykietaPodglad.Text = $"Wybrano kategorię: {wybranaKategoria}";
+                GenerujPodglad();
             }
         }
+
+        private void ZmianaDostepnosci(object sender, RoutedEventArgs e)
+        {
+            if (CheckBoxDostepnoscProduktu.IsChecked == true)
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt dostępny";
+            }
+            else
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt niedostępny";
+            }
+            GenerujPodglad();
+        }
+
+        private void ZmianaTekstu(object sender, TextChangedEventArgs e)
+        {
+           
+            TextBox pole = (TextBox)sender;
+
+            if (pole == TextBoxNazwaProduktu)
+            {
+        
+                bool poprawneDane = !string.IsNullOrWhiteSpace(pole.Text);
+              
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+            }
+
+            if (pole == TextBoxCenaProduktu || pole == TextBoxIloscProduktu)
+            {
+                
+                bool poprawneDane = true;
+               
+                if (pole.Text == "")
+                {
+                    poprawneDane = false;
+                }
+                if (double.TryParse(pole.Text, out double wynik))
+                {
+                    if (wynik < 0)
+                    {
+                        poprawneDane = false; 
+                    }
+                }
+                else
+                {
+                    poprawneDane = false; 
+                }
+               
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+            }
+            if (TextBoxNazwaProduktu.Background == Brushes.White &&
+               TextBoxCenaProduktu.Background == Brushes.White &&
+               TextBoxIloscProduktu.Background == Brushes.White)
+            {
+                PrzyciskDodaj.IsEnabled = true; 
+            }
+            else
+            {
+                PrzyciskDodaj.IsEnabled = false; 
+            }
+            GenerujPodglad();
+        }
+        public void GenerujPodglad()
+        {
+            string podgladProduktu = string.Empty;
+            podgladProduktu += $"Nazwa: {TextBoxNazwaProduktu.Text},\n";
+            podgladProduktu += $"Cena: {TextBoxCenaProduktu.Text},\n";
+            podgladProduktu += $"Ilość: {TextBoxIloscProduktu.Text},\n";
+            podgladProduktu += $"Kategoria: {(ComboBoxKategoriaProduktu.SelectedItem as ComboBoxItem)?.Content},\n";
+            podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}";
+            EtykietaPodglad.Text = podgladProduktu;
+        }
+    }
 }
