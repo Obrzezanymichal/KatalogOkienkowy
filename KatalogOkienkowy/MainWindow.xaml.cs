@@ -40,6 +40,10 @@ namespace KatalogOkienkowy
             EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
             PrzyciskUsun.IsEnabled = produkty.Count > 0; 
         }
+        private void OdswiezStatystyki(object sender, RoutedEventArgs e)
+        {
+            AktualizujStatystyki();      //tu jest przycisk odswiez wiecej nie zdazylem
+        }
         private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
             Close();
